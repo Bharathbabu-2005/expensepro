@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ExpensePro - Personal Expense Tracker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Roboto:wght@400;700&display=swap');
+
+    body {
+      background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px;
+      color: #333;
+    }
+
+    #container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      max-width: 900px;
+      width: 100%;
+      padding: 25px 40px 40px 40px;
+      position: relative;
+    }
+
+    h1 {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 3rem;
+      margin-bottom: 15px;
+      color: #FF6F91;
+      text-align: center;
+      user-select: none;
+      text-shadow: 1px 1px 2px #b84367;
+    }
+
+    /* Auth Section */
+    #authSection {
+      max-width: 400px;
+      margin: 0 auto 40px auto;
+      padding: 20px;
+      border: 2px dashed #FF6F91;
+      border-radius: 10px;
+      background: #fff0f6;
+      box-shadow: inset 0 0 10px #f8b8c8;
+    }
+
+    #authSection h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #c94061;
+      font-weight: 700;
+    }
+
+    #authSection input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 15px 0;
+      border: 1.5px solid #ffb7c5;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      outline-offset: 2px;
+    }
+
+    #authSection button {
+      width: 48%;
+      background: #ff6f91;
+      border: none;
+      color: white;
+      padding: 12px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px 1%;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    #authSection button:hover {
+      background: #e05c7d;
+    }
+
+    #authMessage {
+      text-align: center;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 22px;
+      user-select: none;
+    }
+
+    /* Main App Section */
+    #appSection {
+      display: none;
+    }
+
+    #welcomeMsg {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 25px;
+      font-weight: 700;
+      color: #6a0572;
+      user-select: none;
+    }
+
+    button#logoutBtn {
+      background: #6a0572;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      float: right;
+      font-weight: 700;
+      margin-bottom: 15px;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    button#logoutBtn:hover {
+      background: #57045c;
+    }
+
+    form#addEntryForm {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+      border: 2px solid #b7496d;
+      border-radius: 10px;
+      padding: 20px;
+      background: #fff0f6;
+      box-shadow: inset 0 0 10px #f8b8c8;
+    }
+
+    form#addEntryForm > * {
+      flex: 1 1 150px;
+      min-width: 150px;
+    }
+
+    form#addEntryForm label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #b7496d;
+      user-select: none;
+    }
+
+    form#addEntryForm input,
+    form#addEntryForm select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 1rem;
+      border: 1.5px solid #ffb7c5;
+      border-radius: 6px;
+      box-sizing: border-box;
+      outline-offset: 2px;
+    }
+
+    form#addEntryForm input[type="checkbox"] {
+      width: auto;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    #addEntryForm button {
+      flex: 1 1 100%;
+      background: #ff6f91;
+      border: none;
+      color: white;
+      padding: 12px 0;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    #addEntryForm button:hover {
+      background: #e05c7d;
+    }
+
+    /* Filters */
+    #filterSection {
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      background: #ffe3ec;
+      border-radius: 10px;
+      border: 2px dashed #b7496d;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: flex-end;
+    }
+
+    #filterSection label {
+      font-weight: 700;
+      color: #b7496d;
+      user-select: none;
+    }
+
+    #filterSection select,
+    #filterSection input[type="date"] {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #ffb7c5;
+      font-size: 1rem;
+      outline-offset: 2px;
+    }
+
+    #filterSection button {
+      background: #b7496d;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease;
+    }
+
+    #filterSection button:hover {
+      background: #992d51;
+    }
+
+    /* Summary & Export */
+    #summary {
+      margin-top: 15px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #6a0572;
+      text-align: center;
+      user-select: none;
+    }
+
+    #exportBtn {
+      margin-top: 20px;
+      background: #ff6f91;
+      border: none;
+      color: white;
+      padding: 12px 25px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      transition: background 0.3s ease;
+    }
+
+    #exportBtn:hover {
+      background: #e05c7d;
+    }
+
+    /* Transaction Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      user-select: none;
+    }
+
+    thead {
+      background: #b7496d;
+      color: white;
+      font-weight: 700;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid #ffb7c5;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #fff0f6;
+    }
+
+    tbody tr:hover {
+      background: #ffd1da;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      #container {
+        padding: 20px;
+      }
+      form#addEntryForm {
+        flex-direction: column;
+      }
+      #filterSection {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      #filterSection button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <h1>ExpensePro 💸</h1>
+
+    <!-- AUTH SECTION -->
+    <section id="authSection">
+      <h2>Login or Register</h2>
+      <input type="text" id="usernameInput" placeholder="Username" autocomplete="off" />
+      <input type="password" id="passwordInput" placeholder="Password" autocomplete="off" />
+      <div style="display:flex; justify-content:center;">
+        <button id="registerBtn">Register</button>
+        <button id="loginBtn">Login</button>
+      </div>
+      <p id="authMessage"></p>
+    </section>
+
+    <!-- APP SECTION -->
+    <section id="appSection">
+      <button id="logoutBtn">Logout</button>
+      <p id="welcomeMsg"></p>
+
+      <form id="addEntryForm" autocomplete="off">
+        <div>
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput" required />
+        </div>
+        <div>
+          <label for="descInput">Description</label>
+          <input type="text" id="descInput" placeholder="Optional" />
+        </div>
+        <div>
+          <label for="categoryInput">Category</label>
+          <select id="categoryInput" required>
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Entertainment</option>
+            <option>Shopping</option>
+            <option>Health</option>
+            <option>Salary</option>
+            <option>Others</option>
+          </select>
+        </div>
+        <div>
+          <label for="typeInput">Type</label>
+          <select id="typeInput" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div>
+          <label for="amountInput">Amount ($)</label>
+          <input type="number" step="0.01" min="0.01" id="amountInput" required />
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="recurringInput" />
+          <label for="recurringInput" style="user-select:none;">Recurring</label>
+        </div>
+        <button type="submit">Add Entry</button>
+      </form>
+
+      <section id="filterSection">
+        <div>
+          <label for="filterCategory">Filter by Category</label><br />
+          <select id="filterCategory">
+            <option value="">All Categories</option>
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Entertainment</option>
+            <option>Shopping</option>
+            <option>Health</option>
+            <option>Salary</option>
+            <option>Others</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterStartDate">Start Date</label><br />
+          <input type="date" id="filterStartDate" />
+        </div>
+        <div>
+          <label for="filterEndDate">End Date</label><br />
+          <input type="date" id="filterEndDate" />
+        </div>
+        <div style="display:flex; gap: 10px; align-items:center;">
+          <button id="applyFilterBtn" title="Apply Filters">Apply</button>
+          <button id="resetFilterBtn" title="Reset Filters">Reset</button>
+        </div>
+      </section>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Type</th>
+            <th>Amount ($)</th>
+            <th>Recurring</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody">
+          <!-- Transactions go here -->
+        </tbody>
+      </table>
+
+      <p id="summary">Income: $0.00 | Expense: $0.00 | Balance: $0.00</p>
+
+      <button id="exportCSVBtn">Export to CSV</button>
+    </section>
+  </div>
+
+  <script>
+    // Utilities
+    function hashPassword(str) {
+      // Simple hash function (NOT secure for production, but okay for demo)
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0; // Convert to 32bit integer
+      }
+      return hash.toString();
+    }
+
+    // Elements
+    const authSection = document.getElementById('authSection');
+    const appSection = document.getElementById('appSection');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const registerBtn = document.getElementById('registerBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const authMessage = document.getElementById('authMessage');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const welcomeMsg = document.getElementById('welcomeMsg');
+
+    const dateInput = document.getElementById('dateInput');
+    const descInput = document.getElementById('descInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const typeInput = document.getElementById('typeInput');
+    const amountInput = document.getElementById('amountInput');
+    const recurringInput = document.getElementById('recurringInput');
+    const addEntryForm = document.getElementById('addEntryForm');
+
+    const filterCategory = document.getElementById('filterCategory');
+    const filterStartDate = document.getElementById('filterStartDate');
+    const filterEndDate = document.getElementById('filterEndDate');
+    const applyFilterBtn = document.getElementById('applyFilterBtn');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+    const transactionTableBody = document.getElementById('transactionTableBody');
+    const summary = document.getElementById('summary');
+    const exportCSVBtn = document.getElementById('exportCSVBtn');
+
+    // Variables
+    let currentUser = null;
+    let transactions = [];
+
+    // Load and save users
+    function loadUsers() {
+      return JSON.parse(localStorage.getItem('expensepro_users') || '{}');
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem('expensepro_users', JSON.stringify(users));
+    }
+
+    function saveUser(username, password) {
+      const users = loadUsers();
+      users[username.toLowerCase()] = hashPassword(password);
+      saveUsers(users);
+    }
+
+    // Load and save transactions for current user
+    function loadTransactions() {
+      if (!currentUser) return;
+      transactions = JSON.parse(localStorage.getItem(`expensepro_tx_${currentUser}`) || '[]');
+    }
+
+    function saveTransactions() {
+      if (!currentUser) return;
+      localStorage.setItem(`expensepro_tx_${currentUser}`, JSON.stringify(transactions));
+    }
+
+    // Render transactions in table
+    function renderTransactions(filteredTransactions) {
+      transactionTableBody.innerHTML = '';
+      if (!filteredTransactions.length) {
+        transactionTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; font-style:italic;">No transactions found.</td></tr>';
+        updateSummary([]);
+        return;
+      }
+
+      for (const t of filteredTransactions) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${t.date}</td>
+          <td>${t.description ? escapeHtml(t.description) : '-'}</td>
+          <td>${escapeHtml(t.category)}</td>
+          <td>${t.type.charAt(0).toUpperCase() + t.type.slice(1)}</td>
+          <td>${Number(t.amount).toFixed(2)}</td>
+          <td>${t.recurring ? 'Yes' : 'No'}</td>
+        `;
+        transactionTableBody.appendChild(tr);
+      }
+
+      updateSummary(filteredTransactions);
+    }
+
+    // Update monthly summary
+    function updateSummary(filteredTransactions) {
+      let income = 0, expense = 0;
+      for (const t of filteredTransactions) {
+        if (t.type === 'income') income += Number(t.amount);
+        else expense += Number(t.amount);
+      }
+      const balance = income - expense;
+      summary.textContent = `Income: $${income.toFixed(2)} | Expense: $${expense.toFixed(2)} | Balance: $${balance.toFixed(2)}`;
+    }
+
+    // Escape HTML to prevent injection
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m]);
+    }
+
+    // Clear inputs and messages
+    function clearAuthInputs() {
+      usernameInput.value = '';
+      passwordInput.value = '';
+      authMessage.textContent = '';
+    }
+
+    function clearAddInputs() {
+      dateInput.value = new Date().toISOString().slice(0, 10);
+      descInput.value = '';
+      categoryInput.value = 'Food';
+      typeInput.value = 'expense';
+      amountInput.value = '';
+      recurringInput.checked = false;
+    }
+
+    // Filters apply/reset
+    function applyFilters() {
+      let filtered = transactions;
+
+      const cat = filterCategory.value;
+      const start = filterStartDate.value;
+      const end = filterEndDate.value;
+
+      if (cat) filtered = filtered.filter(t => t.category === cat);
+      if (start) filtered = filtered.filter(t => t.date >= start);
+      if (end) filtered = filtered.filter(t => t.date <= end);
+
+      renderTransactions(filtered);
+    }
+
+    function resetFilters() {
+      filterCategory.value = '';
+      filterStartDate.value = '';
+      filterEndDate.value = '';
+      renderTransactions(transactions);
+    }
+
+    // CSV Export
+    function exportToCSV() {
+      if (!transactions.length) {
+        alert('No transactions to export.');
+        return;
+      }
+
+      const header = ['Date', 'Description', 'Category', 'Type', 'Amount', 'Recurring'];
+      const rows = transactions.map(t => [
+        t.date,
+        t.description ? `"${t.description.replace(/"/g, '""')}"` : '',
+        t.category,
+        t.type,
+        t.amount.toFixed(2),
+        t.recurring ? 'Yes' : 'No'
+      ]);
+
+      const csvContent = [header, ...rows].map(e => e.join(',')).join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ExpensePro_${currentUser}_transactions.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Auth Logic
+    registerBtn.onclick = () => {
+      const usernameRaw = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!usernameRaw || !password) {
+        authMessage.style.color = 'red';
+        authMessage.textContent = 'Please enter username and password.';
+        return;
+      }
+      const username = usernameRaw.toLowerCase();
+      const users = loadUsers();
+      if (users[username]) {
+        authMessage.style.color = 'red';
+        authMessage.textContent = 'Username already exists.';
+        return;
+      }
+      saveUser(username, password);
+      authMessage.style.color = 'green';
+      authMessage.textContent = 'Registration successful! You can now login.';
+      clearAuthInputs();
+    };
+
+    loginBtn.onclick = () => {
+      const usernameRaw = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!usernameRaw || !password) {
+        authMessage.style.color = 'red';
+        authMessage.textContent = 'Please enter username and password.';
+        return;
+      }
+      const username = usernameRaw.toLowerCase();
+      const users = loadUsers();
+      if (!users[username]) {
+        authMessage.style.color = 'red';
+        authMessage.textContent = 'Username not found. Please register.';
+        return;
+      }
+      if (users[username] !== hashPassword(password)) {
+        authMessage.style.color = 'red';
+        authMessage.textContent = 'Incorrect password.';
+        return;
+      }
+      currentUser = username;
+      authMessage.textContent = '';
+      usernameInput.value = '';
+      passwordInput.value = '';
+      showAppSection();
+    };
+
+    logoutBtn.onclick = () => {
+      currentUser = null;
+      transactions = [];
+      appSection.style.display = 'none';
+      authSection.style.display = 'block';
+      authMessage.style.color = '';
+      authMessage.textContent = 'Logged out successfully.';
+      clearAuthInputs();
+    };
+
+    // Show App after login
+    function showAppSection() {
+      authSection.style.display = 'none';
+      appSection.style.display = 'block';
+      welcomeMsg.textContent = `Welcome, ${currentUser}!`;
+      loadTransactions();
+      clearAddInputs();
+      resetFilters();
+    }
+
+    // Add entry form
+    addEntryForm.onsubmit = (e) => {
+      e.preventDefault();
+      const date = dateInput.value;
+      const description = descInput.value.trim();
+      const category = categoryInput.value;
+      const type = typeInput.value;
+      const amount = parseFloat(amountInput.value);
+      const recurring = recurringInput.checked;
+
+      if (!date || !category || !type || isNaN(amount) || amount <= 0) {
+        alert('Please fill all required fields with valid values.');
+        return;
+      }
+
+      const entry = { date, description, category, type, amount, recurring };
+      transactions.push(entry);
+      saveTransactions();
+      applyFilters();
+      clearAddInputs();
+    };
+
+    applyFilterBtn.onclick = () => {
+      applyFilters();
+    };
+
+    resetFilterBtn.onclick = () => {
+      resetFilters();
+    };
+
+    exportCSVBtn.onclick = () => {
+      exportToCSV();
+    };
+
+    // Set default date in add entry form to today
+    dateInput.value = new Date().toISOString().slice(0, 10);
+
+  </script>
+</body>
+</html>
